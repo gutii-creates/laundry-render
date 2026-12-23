@@ -1,0 +1,21 @@
+name: render-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render test kecil
+        run: |
+          mkdir -p out
+          ffmpeg -y -f lavfi -i color=c=0x0f766e:s=1080x1920:r=30:d=3 -vf "drawbox=x=90:y=760:w=900:h=400:color=white@0.92:t=fill,drawtext=text='TES RENDER LAUNDRY':fontsize=72:fontcolor=0x134e4a:x=(w-text_w)/2:y=880,drawtext=text='repo siap':fontsize=54:fontcolor=0x134e4a:x=(w-text_w)/2:y=990" -c:v libx264 -pix_fmt yuv420p out/tes-render-laundry.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/tes-render-laundry.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tes-render-laundry
+          path: out/tes-render-laundry.mp4
